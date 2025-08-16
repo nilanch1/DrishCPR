@@ -101,7 +101,7 @@ private:
     
     // CCF tracking variables
     unsigned long cycleStartTime;
-    unsigned long lastActiveTime;
+    //unsigned long lastActiveTime;
     unsigned long activeTime;
     unsigned long totalCycleTime;
     float ccf;

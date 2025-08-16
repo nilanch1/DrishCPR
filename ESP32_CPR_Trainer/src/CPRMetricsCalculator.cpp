@@ -174,14 +174,14 @@ CPRStatus CPRMetricsCalculator::detectTrend(float rawValue) {
     }
     
     // Track active time continuously during compression/recoil
-    if (state == "compression" || state == "recoil") {
-        if (lastActiveTime != 0) {
-            activeTime += now - lastActiveTime;
-        }
-        lastActiveTime = now;
-    } else {
-        lastActiveTime = 0;
-    }
+    //if (state == "compression" || state == "recoil") {
+    //    if (lastActiveTime != 0) {
+    //        activeTime += now - lastActiveTime;
+    //    }
+    //    lastActiveTime = now;
+    //} else {
+    //    lastActiveTime = 0;
+    //}
     
     // Handle state transitions and cycle logic
     if (newState != state) {
@@ -343,9 +343,9 @@ void CPRMetricsCalculator::endState() {
 
 void CPRMetricsCalculator::updateRateAndDepth(unsigned long now) {
     try {
-        // Keep only recent compression peaks (last 100)
-        if (compressionPeaks.size() > 100) {
-            compressionPeaks.erase(compressionPeaks.begin(), compressionPeaks.end() - 100);
+        // Keep only recent compression peaks (last 10)
+        if (compressionPeaks.size() > 10) {
+            compressionPeaks.erase(compressionPeaks.begin(), compressionPeaks.end() - 10);
         }
         
         // Calculate rate
