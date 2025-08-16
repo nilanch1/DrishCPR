@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Data Management - CPR Monitor</title>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 15px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+    }
+    
+    h1 {
+      color: #4CAF50;
+      text-align: center;
+      margin-bottom: 30px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .nav-buttons {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 25px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: inline-block;
+      text-align: center;
+      margin: 5px;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #4CAF50, #45a049);
+      color: white;
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, #2196F3, #1976D2);
+      color: white;
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #f44336, #d32f2f);
+      color: white;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .section {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+    }
+    
+    .section h2 {
+      color: #4CAF50;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 15px;
+    }
+    
+    .file-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 15px;
+      transition: all 0.2s ease;
+    }
+    
+    .file-card:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .file-name {
+      font-weight: bold;
+      color: #4CAF50;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+    
+    .file-info {
+      color: #B0BEC5;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    
+    .file-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 15px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .stat-card {
+      background: rgba(76, 175, 80, 0.1);
+      border: 1px solid rgba(76, 175, 80, 0.3);
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #4CAF50;
+    }
+    
+    .stat-label {
+      font-size: 0.9rem;
+      color: #B0BEC5;
+      margin-top: 5px;
+    }
+    
+    .loading {
+      text-align: center;
+      color: #B0BEC5;
+      padding: 20px;
+    }
+    
+    .empty-state {
+      text-align: center;
+      color: #B0BEC5;
+      padding: 40px;
+    }
+    
+    .empty-state h3 {
+      color: #90A4AE;
+      margin-bottom: 10px;
+    }
+    
+    /* CSV Management Section */
+    .csv-management {
+      background: rgba(255, 152, 0, 0.1);
+      border: 1px solid rgba(255, 152, 0, 0.3);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+    }
+    
+    .csv-management h2 {
+      color: #FF9800;
+      margin-bottom: 20px;
+    }
+    
+    .csv-actions {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    
+    .csv-info {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+    
+    .csv-warning {
+      background: rgba(255, 193, 7, 0.1);
+      border: 1px solid rgba(255, 193, 7, 0.3);
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 15px;
+      color: #FFC107;
+    }
+    
+    /* Hamburger menu styles */
+    .hamburger-menu {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+    }
+    
+    .menu-btn {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    
+    .menu-btn span {
+      width: 30px;
+      height: 3px;
+      background: #4CAF50;
+      margin: 4px 0;
+      border-radius: 3px;
+    }
+    
+    .menu-content {
+      display: none;
+      position: absolute;
+      background: #222;
+      min-width: 200px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      z-index: 1;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    
+    .menu-content a {
+      color: #eee;
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+    }
+    
+    .menu-content a:hover {
+      background: #333;
+    }
+    
+    .show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hamburger Menu -->
+  <div class="hamburger-menu">
+    <div class="menu-btn" onclick="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <div class="menu-content" id="menuContent">
+      <a href="/ssid_config">WiFi Config</a>
+      <a href="/cloud_config">Cloud Config</a>
+      <a href="/index">CPR Dashboard</a>
+      <a href="/config">CPR Configuration</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>📊 Data Management</h1>
+    
+    <div class="nav-buttons">
+      <a href="/" class="btn btn-primary">🏠 Back to Dashboard</a>
+      <a href="/files" class="btn btn-secondary">📁 Browse All Files</a>
+      <button class="btn btn-secondary" onclick="refreshData()">🔄 Refresh</button>
+    </div>
+
+    <!-- CSV Management Section -->
+    <div class="csv-management">
+      <h2>📊 CSV Data Management</h2>
+      <div class="csv-actions">
+        <button class="btn btn-secondary" onclick="downloadCSV()">⬇️ Download All Sessions CSV</button>
+        <button class="btn btn-danger" onclick="deleteCSV()">🗑️ Delete CSV File</button>
+        <button class="btn btn-secondary" onclick="viewCSV()">👀 View CSV Data</button>
+      </div>
+      <div class="csv-info" id="csv-info">
+        <div class="loading">Loading CSV information...</div>
+      </div>
+      <div class="csv-warning">
+        <strong>⚠️ Important:</strong>
+        <ul style="margin: 10px 0; padding-left: 20px;">
+          <li>All training sessions are stored in a single CSV file: <code>CPRData_All_Sessions.csv</code></li>
+          <li>Each session has a unique session number that increments automatically</li>
+          <li>Deleting the CSV file will not affect the session numbering - the system remembers the last session number</li>
+          <li>New data is always appended to the existing CSV file</li>
+          <li>Cannot delete CSV file while a training session is active</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="section">
+      <h2>📈 Storage Statistics</h2>
+      <div class="stats-grid" id="stats-grid">
+        <div class="loading">Loading statistics...</div>
+      </div>
+    </div>
+
+    <!-- CSV Files Section -->
+    <div class="section">
+      <h2>📊 CPR Training Data (CSV Files)</h2>
+      <div id="csv-files-container">
+        <div class="loading">Loading CSV files...</div>
+      </div>
+    </div>
+
+    <!-- Database Files Section -->
+    <div class="section">
+      <h2>🗄️ Database Files</h2>
+      <div id="database-files-container">
+        <div class="loading">Loading database files...</div>
+      </div>
+    </div>
+
+    <!-- System Files Section -->
+    <div class="section">
+      <h2>⚙️ System & Configuration Files</h2>
+      <div id="system-files-container">
+        <div class="loading">Loading system files...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =============================================
+    // MENU FUNCTIONS
+    // =============================================
+    function toggleMenu() {
+      document.getElementById("menuContent").classList.toggle("show");
+    }
+
+    window.onclick = function(event) {
+      if (!event.target.matches('.menu-btn') && !event.target.closest('.menu-btn')) {
+        const menus = document.getElementsByClassName("menu-content");
+        for (let i = 0; i < menus.length; i++) {
+          if (menus[i].classList.contains('show')) {
+            menus[i].classList.remove('show');
+          }
+        }
+      }
+    }
+
+    // =============================================
+    // CSV MANAGEMENT FUNCTIONS
+    // =============================================
+    function downloadCSV() {
+      window.location.href = '/download_csv';
+    }
+
+    function deleteCSV() {
+      if (confirm('Are you sure you want to delete the CSV file?\n\nThis action cannot be undone, but the session numbering will be preserved.')) {
+        fetch('/delete_csv', { 
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert('CSV file deleted successfully!\n\nSession numbering has been preserved.');
+            refreshData();
+          } else {
+            alert('Error: ' + data.error);
+          }
+        })
+        .catch(error => {
+          alert('Network error: ' + error);
+        });
+      }
+    }
+
+    function viewCSV() {
+      window.open('/view?file=CPRData_All_Sessions.csv&format=table', '_blank');
+    }
+
+    // =============================================
+    // UTILITY FUNCTIONS
+    // =============================================
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function getFileIcon(filename) {
+      if (filename.endsWith('.csv')) return '📊';
+      if (filename.endsWith('.json')) return '📄';
+      if (filename.endsWith('.html')) return '🌐';
+      if (filename.endsWith('.css')) return '🎨';
+      if (filename.endsWith('.js')) return '⚡';
+      if (filename.endsWith('.png') || filename.endsWith('.jpg')) return '🖼️';
+      if (filename.endsWith('.mp3')) return '🎵';
+      if (filename.endsWith('.svg')) return '🎨';
+      return '📄';
+    }
+
+    function getSessionFromFilename(filename) {
+      const match = filename.match(/Session(\d+)/);
+      return match ? match[1] : 'Unknown';
+    }
+
+    function getTimestampFromFilename(filename) {
+      const match = filename.match(/(\d{8}_\d{6})/);
+      if (match) {
+        const timestamp = match[1];
+        const date = timestamp.substring(0, 8);
+        const time = timestamp.substring(9);
+        const formatted = `${date.substring(0,4)}-${date.substring(4,6)}-${date.substring(6,8)} ${time.substring(0,2)}:${time.substring(2,4)}:${time.substring(4,6)}`;
+        return formatted;
+      }
+      return 'Unknown';
+    }
+
+    // =============================================
+    // DATA LOADING FUNCTIONS
+    // =============================================
+    async function loadFileData() {
+      try {
+        const response = await fetch('/files_api');
+        if (!response.ok) {
+          throw new Error('Failed to fetch file data');
+        }
+        const data = await response.json();
+        return data;
+      } catch (error) {
+        console.error('Error loading file data:', error);
+        // Fallback: try to get basic file list
+        try {
+          const fallbackResponse = await fetch('/files');
+          const htmlText = await fallbackResponse.text();
+          // Extract file data from HTML (simple parsing)
+          return { files: parseFileDataFromHTML(htmlText), next_session: 1, csv_file_exists: false };
+        } catch (fallbackError) {
+          console.error('Fallback also failed:', fallbackError);
+          return { files: [], next_session: 1, csv_file_exists: false };
+        }
+      }
+    }
+
+    function parseFileDataFromHTML(html) {
+      // This is a simple fallback parser
+      const files = [];
+      try {
+        const match = html.match(/const files = (\[.*?\]);/s);
+        if (match) {
+          const filesData = JSON.parse(match[1]);
+          return filesData;
+        }
+      } catch (error) {
+        console.error('Error parsing file data from HTML:', error);
+      }
+      return [];
+    }
+
+    function categorizeFiles(files) {
+      const categories = {
+        csv: [],
+        database: [],
+        system: [],
+        other: []
+      };
+
+      files.forEach(file => {
+        const name = file.name.toLowerCase();
+        if (name.endsWith('.csv') && (name.includes('cprdata') || name.includes('session'))) {
+          categories.csv.push(file);
+        } else if (name.endsWith('.json') && (name.includes('session') || name.includes('events'))) {
+          categories.database.push(file);
+        } else if (name.endsWith('.json') || name.endsWith('.html') || name.endsWith('.css') || name.endsWith('.js') || name.endsWith('.png') || name.endsWith('.svg') || name.endsWith('.mp3')) {
+          categories.system.push(file);
+        } else {
+          categories.other.push(file);
+        }
+      });
+
+      return categories;
+    }
+
+    function updateCSVInfo(data) {
+      const csvInfo = document.getElementById('csv-info');
+      const csvExists = data.csv_file_exists;
+      const nextSession = data.next_session || 1;
+      
+      let csvFile = null;
+      if (csvExists && data.files) {
+        csvFile = data.files.find(f => f.name === '/CPRData_All_Sessions.csv' || f.name === 'CPRData_All_Sessions.csv');
+      }
+      
+      let infoHtml = `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+          <div>
+            <strong>CSV File Status:</strong><br>
+            ${csvExists ? '✅ Exists' : '❌ Not Found'}
+          </div>
+          <div>
+            <strong>Next Session Number:</strong><br>
+            ${nextSession}
+          </div>
+      `;
+      
+      if (csvFile) {
+        infoHtml += `
+          <div>
+            <strong>File Size:</strong><br>
+            ${formatBytes(csvFile.size)}
+          </div>
+          <div>
+            <strong>File Location:</strong><br>
+            /CPRData_All_Sessions.csv
+          </div>
+        `;
+      }
+      
+      infoHtml += '</div>';
+      
+      if (!csvExists) {
+        infoHtml += `
+          <div style="margin-top: 15px; padding: 10px; background: rgba(33, 150, 243, 0.1); border-radius: 5px;">
+            <strong>ℹ️ Info:</strong> CSV file will be created automatically when you start your first training session.
+          </div>
+        `;
+      }
+      
+      csvInfo.innerHTML = infoHtml;
+    }
+
+    function updateStatistics(files, data) {
+      const totalFiles = files.length;
+      const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+      const csvFiles = files.filter(f => f.name.toLowerCase().endsWith('.csv')).length;
+      const nextSession = data.next_session || 1;
+
+      const statsHtml = `
+        <div class="stat-card">
+          <div class="stat-value">${totalFiles}</div>
+          <div class="stat-label">Total Files</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${formatBytes(totalSize)}</div>
+          <div class="stat-label">Storage Used</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${csvFiles}</div>
+          <div class="stat-label">CSV Files</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${nextSession}</div>
+          <div class="stat-label">Next Session</div>
+        </div>
+      `;
+
+      document.getElementById('stats-grid').innerHTML = statsHtml;
+    }
+
+    function renderFileCategory(files, containerId, emptyMessage) {
+      const container = document.getElementById(containerId);
+      
+      if (files.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>No files found</h3>
+            <p>${emptyMessage}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const filesHtml = files.map(file => {
+        const session = containerId === 'csv-files-container' ? getSessionFromFilename(file.name) : '';
+        const timestamp = containerId === 'csv-files-container' ? getTimestampFromFilename(file.name) : '';
+        
+        return `
+          <div class="file-card">
+            <div class="file-name">${getFileIcon(file.name)} ${file.name}</div>
+            <div class="file-info">
+              Size: ${formatBytes(file.size)}
+              ${session ? `• Session: ${session}` : ''}
+              ${timestamp ? `• Created: ${timestamp}` : ''}
+            </div>
+            <div class="file-actions">
+              <a href="/view?file=${encodeURIComponent(file.name)}" class="btn btn-primary btn-small" target="_blank">👀 View</a>
+              <a href="/download?file=${encodeURIComponent(file.name)}" class="btn btn-secondary btn-small">⬇️ Download</a>
+              ${file.name.endsWith('.csv') ? 
+                `<a href="/view?file=${encodeURIComponent(file.name)}&format=table" class="btn btn-secondary btn-small" target="_blank">📊 Table</a>` : 
+                ''}
+              ${file.name.endsWith('.json') ? 
+                `<a href="/view?file=${encodeURIComponent(file.name)}&format=pretty" class="btn btn-secondary btn-small" target="_blank">✨ Pretty</a>` : 
+                ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `<div class="file-grid">${filesHtml}</div>`;
+    }
+
+    // =============================================
+    // MAIN FUNCTIONS
+    // =============================================
+    async function refreshData() {
+      // Show loading states
+      document.getElementById('stats-grid').innerHTML = '<div class="loading">Loading statistics...</div>';
+      document.getElementById('csv-files-container').innerHTML = '<div class="loading">Loading CSV files...</div>';
+      document.getElementById('database-files-container').innerHTML = '<div class="loading">Loading database files...</div>';
+      document.getElementById('system-files-container').innerHTML = '<div class="loading">Loading system files...</div>';
+      document.getElementById('csv-info').innerHTML = '<div class="loading">Loading CSV information...</div>';
+
+      try {
+        const data = await loadFileData();
+        const files = data.files || [];
+        const categories = categorizeFiles(files);
+
+        // Update CSV info
+        updateCSVInfo(data);
+
+        // Update statistics
+        updateStatistics(files, data);
+
+        // Render file categories
+        renderFileCategory(categories.csv, 'csv-files-container', 'No CPR training data files found. Start a training session to generate CSV data.');
+        renderFileCategory(categories.database, 'database-files-container', 'No database files found. Database files are created automatically during training.');
+        renderFileCategory([...categories.system, ...categories.other], 'system-files-container', 'No system files found.');
+
+        console.log('Data refreshed successfully');
+      } catch (error) {
+        console.error('Error refreshing data:', error);
+        
+        // Show error states
+        const errorMessage = '<div class="empty-state"><h3>Error Loading Files</h3><p>Please check your connection and try again.</p></div>';
+        document.getElementById('csv-files-container').innerHTML = errorMessage;
+        document.getElementById('database-files-container').innerHTML = errorMessage;
+        document.getElementById('system-files-container').innerHTML = errorMessage;
+        document.getElementById('stats-grid').innerHTML = '<div class="stat-card"><div class="stat-value">Error</div><div class="stat-label">Loading Failed</div></div>';
+        document.getElementById('csv-info').innerHTML = '<div class="loading">Error loading CSV information</div>';
+      }
+    }
+
+    // =============================================
+    // INITIALIZATION
+    // =============================================
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Data management page loaded');
+      refreshData();
+    });
+
+    // Auto-refresh every 30 seconds
+    setInterval(refreshData, 30000);
+  </script>
+</body>
+</html>
